@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { updateRepairForAdmin } from '@/lib/repairs-service';
 import { adminUpdateRepairSchema } from '@/lib/schemas';
-import { getAuthenticatedAdminUser } from '@/lib/supabase/server';
+import { requireAdminApi } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,9 +13,9 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const user = await getAuthenticatedAdminUser();
-    if (!user) {
-      return NextResponse.json({ error: 'No autorizado. Inicia sesión.' }, { status: 401 });
+    const auth = await requireAdminApi();
+    if (!auth.ok) {
+      return auth.response;
     }
 
     const { id } = await context.params;
@@ -41,7 +41,7 @@ export async function PATCH(
       );
     }
 
-    const result = await updateRepairForAdmin(idCheck.data, parsed.data);
+    const result = await updateRepairForAdmin(idCheck.data, parsed.data, auth.actor);
     if (!result.ok) {
       return NextResponse.json({ error: result.message }, { status: result.status });
     }

@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextRequest, NextResponse } from 'next/server';
+import { evaluateAdminAuthorization } from '@/lib/auth-guards';
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -59,8 +60,35 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (pathname === '/admin/login' && user) {
-    return NextResponse.redirect(new URL('/admin', request.url));
+  // Verificación estricta de rol 'admin' usando política RLS perfiles_usuarios_select_own
+  const { data: profile, error: profileError } = await supabase
+    .from('perfiles_usuarios')
+    .select('rol, activo')
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  const evaluation = evaluateAdminAuthorization(
+    user,
+    profileError || !profile
+      ? null
+      : { rol: String(profile.rol), activo: Boolean(profile.activo) }
+  );
+
+  if (!evaluation.authorized) {
+    if (isProtectedApi) {
+      return NextResponse.json(
+        { error: evaluation.message },
+        { status: evaluation.status }
+      );
+    }
+
+    return new NextResponse(
+      '403 Forbidden — Acceso restringido al personal administrador de Taller Motor Norte.',
+      {
+        status: 403,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+      }
+    );
   }
 
   return response;

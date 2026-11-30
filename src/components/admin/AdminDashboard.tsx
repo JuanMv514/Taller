@@ -80,6 +80,15 @@ export function AdminDashboard({
   const [isSavingEdit, setIsSavingEdit] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
 
+  // Subpanel de traspaso auditado de titularidad
+  const [showTransferForm, setShowTransferForm] = useState(false);
+  const [transferNombre, setTransferNombre] = useState('');
+  const [transferCelular, setTransferCelular] = useState('');
+  const [transferMotivo, setTransferMotivo] = useState('');
+  const [isTransferring, setIsTransferring] = useState(false);
+  const [transferError, setTransferError] = useState<string | null>(null);
+  const [transferSuccess, setTransferSuccess] = useState<string | null>(null);
+
   const filteredRepairs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return repairs.filter((r) => {
@@ -173,6 +182,50 @@ export function AdminDashboard({
     );
     setEditDetalle(repair.cotizacionDetalle ?? '');
     setEditError(null);
+    setShowTransferForm(false);
+    setTransferNombre('');
+    setTransferCelular('');
+    setTransferMotivo('');
+    setTransferError(null);
+    setTransferSuccess(null);
+  }
+
+  async function handleTransferSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!editingRepair) return;
+
+    setTransferError(null);
+    setTransferSuccess(null);
+    setIsTransferring(true);
+
+    try {
+      const res = await fetch('/api/admin/vehiculos/traspaso', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          placa: editingRepair.vehiculo.placaCompact,
+          nuevoNombre: transferNombre,
+          nuevoCelular: transferCelular,
+          motivo: transferMotivo,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setTransferError(data.error ?? 'No pudimos completar el traspaso.');
+        return;
+      }
+
+      setTransferSuccess(
+        `Titularidad transferida a ${data.transfer.nuevoTitular.nombre} (${data.transfer.nuevoTitular.celular}).`
+      );
+      setShowTransferForm(false);
+      await refreshRepairs();
+    } catch {
+      setTransferError('Error de conexión al realizar el traspaso.');
+    } finally {
+      setIsTransferring(false);
+    }
   }
 
   async function handleSaveEdit(e: FormEvent) {
@@ -688,6 +741,76 @@ export function AdminDashboard({
                 <p className="font-body text-label-sm text-light-on-surface-variant pt-1">
                   Reporte cliente: &ldquo;{editingRepair.descripcionAveria}&rdquo;
                 </p>
+              )}
+            </div>
+
+            <div className="border border-light-outline-variant rounded p-gutter-sm bg-light-surface flex flex-col gap-gutter-sm">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-label text-label-sm text-light-on-surface">
+                  Titularidad del vehículo
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowTransferForm((prev) => !prev);
+                    setTransferError(null);
+                  }}
+                  className="font-label text-label-sm text-light-on-surface underline hover:text-primary"
+                >
+                  {showTransferForm ? 'Ocultar traspaso' : 'Traspasar titularidad'}
+                </button>
+              </div>
+
+              {transferSuccess && (
+                <div className="rounded bg-success-container text-on-success-container p-2 font-body text-label-sm">
+                  {transferSuccess}
+                </div>
+              )}
+
+              {showTransferForm && (
+                <form onSubmit={handleTransferSubmit} className="flex flex-col gap-2 pt-1">
+                  <input
+                    type="text"
+                    required
+                    minLength={3}
+                    value={transferNombre}
+                    onChange={(e) => setTransferNombre(e.target.value)}
+                    placeholder="Nombre completo del nuevo titular"
+                    className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1.5 font-body text-body-md text-light-on-surface"
+                  />
+                  <input
+                    type="tel"
+                    required
+                    value={transferCelular}
+                    onChange={(e) => setTransferCelular(e.target.value)}
+                    placeholder="Celular (+57 300 000 0000)"
+                    className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1.5 font-mono text-mono-sm text-light-on-surface"
+                  />
+                  <textarea
+                    rows={2}
+                    required
+                    minLength={5}
+                    value={transferMotivo}
+                    onChange={(e) => setTransferMotivo(e.target.value)}
+                    placeholder="Motivo obligatorio del traspaso (ej. Compra-venta verificada)"
+                    className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1.5 font-body text-label-sm text-light-on-surface"
+                  />
+                  {transferError && (
+                    <div
+                      role="alert"
+                      className="rounded bg-error-container text-on-error-container border border-error p-2 font-body text-label-sm"
+                    >
+                      {transferError}
+                    </div>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={isTransferring}
+                    className="py-2 px-3 rounded bg-light-secondary text-light-on-secondary font-label text-label-sm hover:opacity-90 disabled:opacity-60"
+                  >
+                    {isTransferring ? 'Transfiriendo...' : 'Confirmar traspaso auditado'}
+                  </button>
+                </form>
               )}
             </div>
 

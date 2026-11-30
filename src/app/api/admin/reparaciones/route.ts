@@ -1,14 +1,14 @@
 import { NextResponse } from 'next/server';
 import { listAllRepairsForAdmin } from '@/lib/repairs-service';
-import { getAuthenticatedAdminUser } from '@/lib/supabase/server';
+import { requireAdminApi } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
-    const user = await getAuthenticatedAdminUser();
-    if (!user) {
-      return NextResponse.json({ error: 'No autorizado. Inicia sesión.' }, { status: 401 });
+    const auth = await requireAdminApi();
+    if (!auth.ok) {
+      return auth.response;
     }
 
     const repairs = await listAllRepairsForAdmin();

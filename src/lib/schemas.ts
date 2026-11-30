@@ -150,9 +150,45 @@ export const adminUpdateRepairSchema = z.object({
     .max(2000, 'El detalle no puede superar 2.000 caracteres.')
     .nullable()
     .optional(),
+  motivo: z
+    .string()
+    .trim()
+    .max(500, 'El motivo no puede superar 500 caracteres.')
+    .optional(),
 });
 
 export type AdminUpdateRepairInput = z.infer<typeof adminUpdateRepairSchema>;
+
+export const transferVehicleOwnershipSchema = z.object({
+  placa: plateSchema,
+  nuevoNombre: z
+    .string()
+    .trim()
+    .min(3, 'Ingresa el nombre completo del nuevo titular (mínimo 3 caracteres).')
+    .max(80, 'El nombre no puede superar 80 caracteres.'),
+  nuevoCelular: phoneCoSchema,
+  motivo: z
+    .string()
+    .trim()
+    .min(5, 'El motivo del traspaso es obligatorio (mínimo 5 caracteres).')
+    .max(500, 'El motivo no puede superar 500 caracteres.'),
+});
+
+export type TransferVehicleOwnershipInput = z.infer<typeof transferVehicleOwnershipSchema>;
+
+export const updateWorkshopConfigSchema = z.object({
+  clave: z
+    .string()
+    .trim()
+    .min(2, 'Clave de configuración inválida.')
+    .max(60)
+    .regex(/^[a-z0-9_]+$/, 'Usa solo minúsculas, números y guion bajo.'),
+  valor: z.record(z.unknown()),
+  descripcion: z.string().trim().max(250).optional(),
+  motivo: z.string().trim().max(500).optional(),
+});
+
+export type UpdateWorkshopConfigInput = z.infer<typeof updateWorkshopConfigSchema>;
 
 export const chatRequestSchema = z.object({
   message: z

@@ -1,5 +1,12 @@
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { NextResponse } from 'next/server';
+import {
+  AdminActor,
+  evaluateAdminAuthorization,
+  UserProfileRecord,
+} from '@/lib/auth-guards';
+import { createSupabaseAdminClient } from './admin';
 
 export async function createSupabaseServerClient() {
   const cookieStore = await cookies();
@@ -30,7 +37,35 @@ export async function createSupabaseServerClient() {
   });
 }
 
-export async function getAuthenticatedAdminUser() {
+async function fetchUserProfileByUserId(userId: string): Promise<UserProfileRecord | null> {
+  const adminClient = createSupabaseAdminClient();
+  const { data, error } = await adminClient
+    .from('perfiles_usuarios')
+    .select('rol, activo')
+    .eq('user_id', userId)
+    .maybeSingle();
+
+  if (error) {
+    console.error('[Supabase][fetchUserProfileByUserId]', error);
+    return null;
+  }
+
+  if (!data) return null;
+  return {
+    rol: String(data.rol),
+    activo: Boolean(data.activo),
+  };
+}
+
+export type AdminPageAuthResult =
+  | { status: 'authorized'; actor: AdminActor }
+  | { status: 'unauthenticated' }
+  | { status: 'forbidden'; email: string };
+
+/**
+ * Verificación estricta de sesión y rol `admin` para Server Components bajo `/admin`.
+ */
+export async function requireAdminPage(): Promise<AdminPageAuthResult> {
   const supabase = await createSupabaseServerClient();
   const {
     data: { user },
@@ -38,8 +73,54 @@ export async function getAuthenticatedAdminUser() {
   } = await supabase.auth.getUser();
 
   if (error || !user) {
-    return null;
+    return { status: 'unauthenticated' };
   }
 
-  return user;
+  const profile = await fetchUserProfileByUserId(user.id);
+  const evaluation = evaluateAdminAuthorization(user, profile);
+
+  if (!evaluation.authorized) {
+    return evaluation.reason === 'unauthenticated'
+      ? { status: 'unauthenticated' }
+      : { status: 'forbidden', email: user.email ?? '' };
+  }
+
+  return { status: 'authorized', actor: evaluation.actor };
+}
+
+/**
+ * Verificación estricta de sesión y rol `admin` para Route Handlers bajo `/api/admin/*`.
+ * Devuelve `401` si no hay sesión y `403` si el usuario autenticado no tiene rol `admin`.
+ */
+export async function requireAdminApi(): Promise<
+  | { ok: true; actor: AdminActor }
+  | { ok: false; response: NextResponse }
+> {
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+
+  if (error || !user) {
+    return {
+      ok: false,
+      response: NextResponse.json({ error: 'No autorizado. Inicia sesión.' }, { status: 401 }),
+    };
+  }
+
+  const profile = await fetchUserProfileByUserId(user.id);
+  const evaluation = evaluateAdminAuthorization(user, profile);
+
+  if (!evaluation.authorized) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: evaluation.message },
+        { status: evaluation.status }
+      ),
+    };
+  }
+
+  return { ok: true, actor: evaluation.actor };
 }

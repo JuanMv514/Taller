@@ -1,8 +1,19 @@
+import {
+  AtomicAdminRepairRecord,
+  AtomicWorkshopConfigRecord,
+  executeTransferVehicleOwnershipRpc,
+  executeUpdateRepairRpc,
+  executeUpsertWorkshopConfigRpc,
+} from './atomic-admin-rpc';
+import { AdminActor } from './auth-guards';
 import { findServiceById } from './catalog';
+import { checkExistingVehicleOwnership } from './ownership';
 import {
   AdminUpdateRepairInput,
   CreateAppointmentInput,
   RepairStage,
+  TransferVehicleOwnershipInput,
+  UpdateWorkshopConfigInput,
 } from './schemas';
 import { createSupabaseAdminClient } from './supabase/admin';
 import {
@@ -43,33 +54,8 @@ export interface PublicTrackingOrder {
   cotizacionAprobadaAt: string | null;
 }
 
-export interface AdminRepairRecord {
-  id: string;
-  orderCode: string;
-  servicio: string;
-  descripcionAveria: string | null;
-  fechaCita: string;
-  fechaCitaLabel: string;
-  franjaHoraria: string;
-  estado: RepairStage;
-  notaMecanico: string | null;
-  cotizacionMontoCop: number | null;
-  cotizacionDetalle: string | null;
-  cotizacionAprobadaAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-  cliente: {
-    id: string;
-    nombre: string;
-    celular: string;
-  };
-  vehiculo: {
-    id: string;
-    placaCompact: string;
-    placaDisplay: string;
-    marcaModelo: string;
-  };
-}
+export type AdminRepairRecord = AtomicAdminRepairRecord;
+export type WorkshopConfigRecord = AtomicWorkshopConfigRecord;
 
 interface RawRepairRow {
   id: string;
@@ -84,8 +70,14 @@ interface RawRepairRow {
   cotizacion_aprobada_at: string | null;
   created_at: string;
   updated_at: string;
-  clientes: { id: string; nombre: string; celular: string } | { id: string; nombre: string; celular: string }[] | null;
-  vehiculos: { id: string; placa: string; marca_modelo: string } | { id: string; placa: string; marca_modelo: string }[] | null;
+  clientes:
+    | { id: string; nombre: string; celular: string }
+    | { id: string; nombre: string; celular: string }[]
+    | null;
+  vehiculos:
+    | { id: string; placa: string; marca_modelo: string }
+    | { id: string; placa: string; marca_modelo: string }[]
+    | null;
 }
 
 function unwrapSingle<T>(value: T | T[] | null): T | null {
@@ -290,7 +282,37 @@ export async function createAppointmentInSupabase(input: CreateAppointmentInput)
     };
   }
 
-  // 2. Crear o reutilizar cliente por celular normalizado (+57...)
+  // 2. Validar titularidad antes de crear/reutilizar cliente o vehículo
+  const { data: existingVehicle, error: vehicleLookupError } = await supabase
+    .from('vehiculos')
+    .select('id, cliente_id, marca_modelo, clientes ( id, celular )')
+    .eq('placa', compactPlate)
+    .maybeSingle();
+
+  if (vehicleLookupError) {
+    logSupabaseError('createAppointment.vehicleLookupError', vehicleLookupError);
+    return {
+      ok: false,
+      status: 500,
+      message: 'Error al consultar el vehículo por placa.',
+    };
+  }
+
+  if (existingVehicle) {
+    const owner = unwrapSingle(
+      existingVehicle.clientes as { id: string; celular: string } | { id: string; celular: string }[] | null
+    );
+    const ownership = checkExistingVehicleOwnership(owner?.celular ?? null, normalizedPhone);
+    if (!ownership.allowed) {
+      return {
+        ok: false,
+        status: ownership.status,
+        message: ownership.message,
+      };
+    }
+  }
+
+  // 3. Crear o reutilizar cliente por celular normalizado (+57...)
   const { data: existingClient, error: clientLookupError } = await supabase
     .from('clientes')
     .select('id, nombre')
@@ -339,34 +361,18 @@ export async function createAppointmentInSupabase(input: CreateAppointmentInput)
     clienteId = insertedClient.id;
   }
 
-  // 3. Crear o reutilizar vehículo por placa (mayúsculas sin espacios)
-  const { data: existingVehicle, error: vehicleLookupError } = await supabase
-    .from('vehiculos')
-    .select('id')
-    .eq('placa', compactPlate)
-    .maybeSingle();
-
-  if (vehicleLookupError) {
-    logSupabaseError('createAppointment.vehicleLookupError', vehicleLookupError);
-    return {
-      ok: false,
-      status: 500,
-      message: 'Error al consultar el vehículo por placa.',
-    };
-  }
-
+  // 4. Usar vehículo existente del mismo titular o crear uno nuevo (nunca reasignar titularidad aquí)
   let vehiculoId: string;
   if (existingVehicle) {
     vehiculoId = existingVehicle.id;
-    const { error: vehicleUpdateError } = await supabase
-      .from('vehiculos')
-      .update({
-        cliente_id: clienteId,
-        marca_modelo: input.vehicleModel,
-      })
-      .eq('id', vehiculoId);
-    if (vehicleUpdateError) {
-      logSupabaseError('createAppointment.vehicleUpdateError', vehicleUpdateError);
+    if (existingVehicle.marca_modelo !== input.vehicleModel) {
+      const { error: vehicleUpdateError } = await supabase
+        .from('vehiculos')
+        .update({ marca_modelo: input.vehicleModel })
+        .eq('id', vehiculoId);
+      if (vehicleUpdateError) {
+        logSupabaseError('createAppointment.vehicleUpdateError', vehicleUpdateError);
+      }
     }
   } else {
     const { data: insertedVehicle, error: vehicleInsertError } = await supabase
@@ -390,7 +396,7 @@ export async function createAppointmentInSupabase(input: CreateAppointmentInput)
     vehiculoId = insertedVehicle.id;
   }
 
-  // 4. Crear reparación en estado cita_pedida
+  // 5. Crear reparación en estado cita_pedida
   const { data: insertedRepair, error: repairInsertError } = await supabase
     .from('reparaciones')
     .insert({
@@ -671,72 +677,63 @@ export async function listAllRepairsForAdmin(): Promise<AdminRepairRecord[]> {
 
 export async function updateRepairForAdmin(
   reparacionId: string,
-  input: AdminUpdateRepairInput
-): Promise<
-  | { ok: true; repair: AdminRepairRecord }
-  | { ok: false; status: 404 | 500; message: string }
-> {
+  input: AdminUpdateRepairInput,
+  actor: AdminActor
+) {
   const supabase = createSupabaseAdminClient();
+  return executeUpdateRepairRpc(
+    (fnName, params) => supabase.rpc(fnName, params),
+    reparacionId,
+    input,
+    actor
+  );
+}
 
-  const patch: Record<string, unknown> = {};
-  if (input.estado !== undefined) patch.estado = input.estado;
-  if (input.nota_mecanico !== undefined) patch.nota_mecanico = input.nota_mecanico;
-  if (input.cotizacion_monto_cop !== undefined) {
-    patch.cotizacion_monto_cop = input.cotizacion_monto_cop;
-  }
-  if (input.cotizacion_detalle !== undefined) {
-    patch.cotizacion_detalle = input.cotizacion_detalle;
-  }
+/**
+ * Traspaso explícito y atómico de titularidad de un vehículo (solo admin).
+ * Se ejecuta dentro de una única transacción PostgreSQL junto con audit_logs.
+ */
+export async function transferVehicleOwnershipForAdmin(
+  input: TransferVehicleOwnershipInput,
+  actor: AdminActor
+) {
+  const supabase = createSupabaseAdminClient();
+  return executeTransferVehicleOwnershipRpc(
+    (fnName, params) => supabase.rpc(fnName, params),
+    input,
+    actor
+  );
+}
 
+export async function listWorkshopConfigForAdmin(): Promise<WorkshopConfigRecord[]> {
+  const supabase = createSupabaseAdminClient();
   const { data, error } = await supabase
-    .from('reparaciones')
-    .update(patch)
-    .eq('id', reparacionId)
-    .select(
-      `
-      id,
-      servicio,
-      descripcion_averia,
-      fecha_cita,
-      franja_horaria,
-      estado,
-      nota_mecanico,
-      cotizacion_monto_cop,
-      cotizacion_detalle,
-      cotizacion_aprobada_at,
-      created_at,
-      updated_at,
-      clientes ( id, nombre, celular ),
-      vehiculos ( id, placa, marca_modelo )
-    `
-    )
-    .maybeSingle();
+    .from('configuracion_taller')
+    .select('id, clave, valor, descripcion, updated_at')
+    .order('clave', { ascending: true });
 
   if (error) {
-    logSupabaseError('updateRepairForAdmin', error);
-    return {
-      ok: false,
-      status: 500,
-      message: `No se pudo actualizar la orden: ${error.message}`,
-    };
+    logSupabaseError('listWorkshopConfigForAdmin', error);
+    throw new Error(`Error al consultar configuracion_taller: ${error.message}`);
   }
 
-  if (!data) {
-    return {
-      ok: false,
-      status: 404,
-      message: 'Orden de reparación no encontrada.',
-    };
-  }
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    clave: row.clave,
+    valor: (row.valor ?? {}) as Record<string, unknown>,
+    descripcion: row.descripcion ?? null,
+    updatedAt: row.updated_at,
+  }));
+}
 
-  const mapped = toAdminRepairRecord(data as RawRepairRow);
-  if (!mapped) {
-    return {
-      ok: false,
-      status: 500,
-      message: 'Error al leer los datos asociados de cliente y vehículo.',
-    };
-  }
-
-  return { ok: true, repair: mapped };
+export async function upsertWorkshopConfigForAdmin(
+  input: UpdateWorkshopConfigInput,
+  actor: AdminActor
+) {
+  const supabase = createSupabaseAdminClient();
+  return executeUpsertWorkshopConfigRpc(
+    (fnName, params) => supabase.rpc(fnName, params),
+    input,
+    actor
+  );
 }

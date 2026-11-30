@@ -25,8 +25,7 @@ export const WORKSHOP_INFO = {
   coordinates: '6.2294° N, 75.5724° W',
   rating: '4,9',
   reviewCount: 312,
-  heroImageUrl:
-    'https://lh3.googleusercontent.com/aida/ALJJyrDmfbmrZpDnhZ-eeUleMJ3TQ9FLTiuab0BlyHsfo2rVPPOI5qAHCBkxtyqZ90oCOGs5eKTU9K1nwsoDG0_-ezxsIy-1JCJk27wyrixIgBNPqrqqBD4Ec6a2M9373Gth9j5H0f-gFjJTG8cl29w_BVBGZkI57auAB3ZMP_y7GVrWkppSVd5P57_8nHx9_4VPInZKI0oe79FUh5F_BZRgqOiUmNixh-wh6gOvu5As_diUAnsmljfy',
+  heroImageUrl: '/images/hero-taller.jpg',
 } as const;
 
 export const SERVICES_CATALOG: ServiceItem[] = [

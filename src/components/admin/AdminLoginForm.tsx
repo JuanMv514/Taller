@@ -6,12 +6,26 @@ import { FormEvent, useState } from 'react';
 import { WORKSHOP_INFO } from '@/lib/catalog';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 
-export function AdminLoginForm() {
+interface AdminLoginFormProps {
+  forbiddenEmail?: string | null;
+}
+
+export function AdminLoginForm({ forbiddenEmail = null }: AdminLoginFormProps) {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [activeForbiddenEmail, setActiveForbiddenEmail] = useState<string | null>(
+    forbiddenEmail
+  );
+
+  async function handleSignOutCurrent() {
+    const supabase = createSupabaseBrowserClient();
+    await supabase.auth.signOut();
+    setActiveForbiddenEmail(null);
+    router.refresh();
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -57,6 +71,25 @@ export function AdminLoginForm() {
             Ingresa con tu cuenta de administrador para gestionar citas, cotizaciones y entregas.
           </p>
         </div>
+
+        {activeForbiddenEmail && (
+          <div
+            role="alert"
+            className="rounded bg-error-container text-on-error-container border border-error p-gutter-md flex flex-col gap-gutter-sm"
+          >
+            <p className="font-body text-body-md">
+              La sesión actual (<span className="font-mono">{activeForbiddenEmail}</span>) no
+              tiene rol <span className="font-mono">admin</span> activo.
+            </p>
+            <button
+              type="button"
+              onClick={() => void handleSignOutCurrent()}
+              className="self-start px-3 py-1.5 rounded bg-light-secondary text-light-on-secondary font-label text-label-md"
+            >
+              Cerrar sesión actual
+            </button>
+          </div>
+        )}
 
         <form
           onSubmit={handleSubmit}
