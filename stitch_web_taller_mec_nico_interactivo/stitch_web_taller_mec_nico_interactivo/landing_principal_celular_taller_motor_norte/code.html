@@ -1,0 +1,286 @@
+<!DOCTYPE html><html lang="es-CO"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Taller Motor Norte (Celular) — Barrio Colombia, Medellín</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#F59E0B',
+        'on-primary': '#111827',
+        'primary-container': '#FFEEDE',
+        'on-primary-container': '#2A1700',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-container': '#BEFFDB',
+        'on-success-container': '#003824',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'light-surface': '#F8F9FA',
+        'light-on-surface': '#111827',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F4F6',
+        'light-surface-container': '#E5E7EB',
+        'light-surface-container-high': '#D1D5DB',
+        'light-on-surface-variant': '#404758',
+        'light-outline': '#707789',
+        'light-outline-variant': '#D1D5DB',
+        'light-secondary': '#111827',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E5E7EB',
+        'light-on-secondary-container': '#111827',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Lato:wght@400;600;700&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Barra superior móvil -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-md mx-auto px-gutter-md h-16 flex items-center justify-between gap-gutter-sm">
+        <a href="LandingPrincipalMobile.html" class="flex items-center gap-gutter-sm shrink-0">
+          <span class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">build</span>
+          </span>
+          <span class="font-headline text-title-md text-light-on-surface leading-none whitespace-nowrap">Taller Motor Norte</span>
+        </a>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <a href="../seguir-coche/SeguirMiCoche.html" class="inline-flex items-center justify-center px-2.5 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm text-light-on-surface whitespace-nowrap">
+            Mi carro
+          </a>
+          <a href="../pedir-cita/PedirCita.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-3 py-2.5 rounded bg-primary text-on-primary font-label text-label-md whitespace-nowrap transition-colors duration-state-change hover:opacity-90">
+            <span data-design-text-token="label-md">Agendar cita</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- Hero móvil -->
+      <section class="py-gutter-lg border-b border-light-outline-variant bg-light-surface-container-lowest">
+        <div class="max-w-md mx-auto px-gutter-md flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span data-component-id="badge-status-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm">Abierto hoy hasta 5:30 p.m.</span>
+            </span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">4,9 ★ Medellín</span>
+          </div>
+
+          <h1 class="font-headline text-display-lg-mobile text-light-on-surface text-balance">
+            Tu carro, en buenas manos. Y siempre sabrás cómo va.
+          </h1>
+
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            Cotización clara antes de empezar y seguimiento en vivo desde tu celular en Barrio Colombia, Medellín.
+          </p>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <a href="../pedir-cita/PedirCita.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change hover:opacity-90">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">calendar_month</span>
+              <span data-design-text-token="label-lg">Agendar cita</span>
+            </a>
+
+            <a href="../seguir-coche/SeguirMiCoche.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change hover:bg-light-surface-container-low">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">directions_car</span>
+              <span data-design-text-token="label-lg">Seguir mi carro</span>
+            </a>
+          </div>
+
+          <div class="rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDmfbmrZpDnhZ-eeUleMJ3TQ9FLTiuab0BlyHsfo2rVPPOI5qAHCBkxtyqZ90oCOGs5eKTU9K1nwsoDG0_-ezxsIy-1JCJk27wyrixIgBNPqrqqBD4Ec6a2M9373Gth9j5H0f-gFjJTG8cl29w_BVBGZkI57auAB3ZMP_y7GVrWkppSVd5P57_8nHx9_4VPInZKI0oe79FUh5F_BZRgqOiUmNixh-wh6gOvu5As_diUAnsmljfy" alt="Mecánico revisando un vehículo en Taller Motor Norte en Medellín" class="w-full h-48 object-cover">
+          </div>
+        </div>
+      </section>
+
+      <!-- Servicios frecuentes móvil -->
+      <section id="servicios" class="py-gutter-lg">
+        <div class="max-w-md mx-auto px-gutter-md flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-headline-md text-light-on-surface">Servicios y tarifas claras</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Precios de referencia en pesos colombianos.</p>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-mono text-mono-sm text-light-on-surface bg-light-surface-container-low px-2 py-1 rounded-sm tabular-nums whitespace-nowrap" data-design-text-token="mono-sm">Desde $85.000 COP</span>
+                </div>
+                <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Revisión Pre-Técnico-Mecánica</h3>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Gases, luces, frenos, suspensión y llantas antes del CDA.</p>
+              <div class="pt-gutter-xs border-t border-light-outline-variant flex items-center justify-between">
+                <span class="font-label text-label-sm text-on-success-container" data-design-text-token="label-sm">Aprox. 45 min</span>
+                <a href="../pedir-cita/PedirCita.html?servicio=pre-tecnico" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-md">Agendar</a>
+              </div>
+            </article>
+
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Cambio de aceite y filtros</h3>
+                <span class="font-mono text-mono-sm text-light-on-surface bg-light-surface-container-low px-2 py-1 rounded-sm tabular-nums whitespace-nowrap" data-design-text-token="mono-sm">Desde $160.000 COP</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Aceite sintético 5W30 certificado y filtro nuevo.</p>
+              <div class="pt-gutter-xs border-t border-light-outline-variant flex items-center justify-between">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Según referencia</span>
+                <a href="../pedir-cita/PedirCita.html?servicio=aceite" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-md">Agendar</a>
+              </div>
+            </article>
+
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Cambio de pastillas de freno</h3>
+                <span class="font-mono text-mono-sm text-light-on-surface bg-light-surface-container-low px-2 py-1 rounded-sm tabular-nums whitespace-nowrap" data-design-text-token="mono-sm">Desde $140.000 COP</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Limpieza de mordazas, revisión de discos y prueba.</p>
+              <div class="pt-gutter-xs border-t border-light-outline-variant flex items-center justify-between">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Cotización exacta previa</span>
+                <a href="../pedir-cita/PedirCita.html?servicio=frenos" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-md">Agendar</a>
+              </div>
+            </article>
+
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Carga de aire acondicionado</h3>
+                <span class="font-mono text-mono-sm text-light-on-surface bg-light-surface-container-low px-2 py-1 rounded-sm tabular-nums whitespace-nowrap" data-design-text-token="mono-sm">Desde $120.000 COP</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Vacío, detección de fugas UV y recarga de gas.</p>
+              <div class="pt-gutter-xs border-t border-light-outline-variant flex items-center justify-between">
+                <span class="font-label text-label-sm text-on-success-container" data-design-text-token="label-sm">Gas R134a incluido</span>
+                <a href="../pedir-cita/PedirCita.html?servicio=aire" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-md">Agendar</a>
+              </div>
+            </article>
+
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Escáner y diagnóstico</h3>
+                <span class="font-mono text-mono-sm text-light-on-surface bg-light-surface-container-low px-2 py-1 rounded-sm tabular-nums whitespace-nowrap" data-design-text-token="mono-sm">Desde $90.000 COP</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Lectura electrónica multimarca e informe al celular.</p>
+              <div class="pt-gutter-xs border-t border-light-outline-variant flex items-center justify-between">
+                <span class="font-label text-label-sm text-on-success-container" data-design-text-token="label-sm">Abonable si reparas aquí</span>
+                <a href="../pedir-cita/PedirCita.html?servicio=escaner" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-md">Agendar</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Confianza móvil -->
+      <section class="py-gutter-lg bg-light-surface-container-lowest border-t border-light-outline-variant">
+        <div class="max-w-md mx-auto px-gutter-md flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-sm text-light-on-surface">Ubicación y horario en Medellín</h2>
+          <div class="bg-light-surface border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-light-on-surface" aria-hidden="true">schedule</span>
+              <div class="flex flex-col">
+                <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">Lun – Vie: 7:30 a.m. – 5:30 p.m.</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Sábados: 8:00 a.m. – 1:00 p.m.</span>
+              </div>
+            </div>
+            <div class="flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-light-on-surface" aria-hidden="true">location_on</span>
+              <span class="font-body text-body-md text-light-on-surface-variant">Calle 29 # 43G-18, Barrio Colombia, Medellín, Antioquia</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-light-on-surface" aria-hidden="true">call</span>
+              <a href="tel:+573001234567" class="font-mono text-mono-md text-light-on-surface tabular-nums">+57 300 123 4567</a>
+            </div>
+          </div>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+            <p class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">
+              &#34;Me mandaron la nota del mecánico con la cotización exacta en pesos. Aprobé desde el celular y a las 4:30 p.m. ya lo tenía listo.&#34;
+            </p>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Laura Gómez · Mazda 3 · 5,0 ★</span>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Widget flotante Asistente IA -->
+    <div class="fixed bottom-4 right-4 z-40">
+      <a href="../pedir-cita/PedirCita.html" class="inline-flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-full bg-light-secondary text-light-on-secondary border border-light-outline-variant shadow-md">
+        <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">chat_bubble</span>
+        <span class="font-label text-label-md">¿Dudas? Pregunta al taller</span>
+      </a>
+    </div>
+  </div>
+
+
+</body></html>
